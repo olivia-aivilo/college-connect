@@ -1,6 +1,6 @@
 import { Booking, Counsellor, Filters, Slot } from "./types";
 
-const API_BASE = "https://088x73w3-4000.inc1.devtunnels.ms";
+const API_BASE = " https://college-connect-zin5.onrender.com";
 
 export async function getCounsellors(f: Filters): Promise<Counsellor[]> {
   const qs = new URLSearchParams();
