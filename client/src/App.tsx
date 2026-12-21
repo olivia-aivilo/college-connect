@@ -11,7 +11,8 @@ const TILES = [
   { cat: "Liberal Arts", icon: "📚", sub: "Humanities, Social Sci" },
   { cat: "Law & Policy", icon: "⚖️", sub: "LLB, LLM, Public Policy" },
 ];
-const initials = (n: string) => n.replace("Dr. ", "").split(" ").map((w) => w[0]).join("");
+const initials = (n: string) =>
+  (n || "").replace("Dr. ", "").split(" ").filter(Boolean).map((w) => w[0]).join("");
 const init: Filters = { city: "", cat: "", q: "", sort: "rating", maxFee: "", minExp: "", today: false };
 
 function Radio({ name, value, set, opts }: { name: string; value: string; set: (v: string) => void; opts: [string, string][] }) {
@@ -39,7 +40,7 @@ export default function App() {
     const t = setTimeout(() => {
       getCounsellors({ ...f, q: degree ? `${f.q} ${degree}`.trim() : f.q })
         .then((d) => {
-          setList(d);
+          setList(Array.isArray(d) ? d : []);
           setState("ready");
         })
         .catch(() => setState("error"));
@@ -56,11 +57,11 @@ export default function App() {
   return (
     <>
       <div className="top-bar">
-  <div className="wrap">
-    Made by <b>Olivia</b> · 7+ years in college essay guidance | GCC Certified Career Counselor | Content Specialist @The Red Pen
-  </div>
-</div>
-<header className="nav">
+        <div className="wrap">
+          Made by <b>Olivia</b> · 7+ years in college essay guidance | GCC Certified Career Counselor | Content Specialist @The Red Pen
+        </div>
+      </div>
+      <header className="nav">
         <div className="wrap nav-in">
           <div className="logo"><span className="mark">C</span>College<b>Connect</b></div>
           <nav>
@@ -181,12 +182,12 @@ export default function App() {
                   <p className="role">{c.title}</p>
                   <p className="meta">{c.category} · {c.experience} years experience</p>
                   <p className="meta"><b>{c.city}</b> · {c.office}</p>
-                  <p className="fee">₹{c.fee.toLocaleString("en-IN")} <span>Consultation fee</span></p>
+                  <p className="fee">₹{(c.fee ?? 0).toLocaleString("en-IN")} <span>Consultation fee</span></p>
                   <p className="stories">
                     <span className="thumb">👍 {c.rating}%</span>
                     <span className="muted"> {c.stories} student stories</span>
                   </p>
-                  <div className="tags">{c.exams.map((e) => <span key={e}>{e}</span>)}</div>
+                  <div className="tags">{(Array.isArray(c.exams) ? c.exams : []).map((e) => <span key={e}>{e}</span>)}</div>
                 </div>
               </div>
               <div className="cta">
@@ -200,7 +201,7 @@ export default function App() {
                 )}
                 <button className="book" disabled={!c.next} onClick={() => setSel(c)}>
                   Book appointment
-                  <small>Pay ₹{c.fee.toLocaleString("en-IN")}</small>
+                  <small>Pay ₹{(c.fee ?? 0).toLocaleString("en-IN")}</small>
                 </button>
               </div>
             </article>
